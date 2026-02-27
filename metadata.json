@@ -1,0 +1,107 @@
+{
+  "trained": true,
+  "n_samples": 219,
+  "feature_names": [
+    "Num.",
+    "subject_ID",
+    "Age(year)",
+    "Height(cm)",
+    "Weight(kg)",
+    "Systolic Blood Pressure(mmHg)",
+    "Diastolic Blood Pressure(mmHg)",
+    "Heart Rate(b/m)",
+    "BMI(kg/m^2)"
+  ],
+  "target_name": "label",
+  "labels": [
+    "ht1",
+    "ht2",
+    "nt",
+    "pt"
+  ],
+  "accuracies": {
+    "knn": 0.6136363636363636,
+    "svm": 0.7727272727272727,
+    "xgboost": 1.0
+  },
+  "confusion_matrices": {
+    "knn": [
+      [
+        3,
+        0,
+        0,
+        4
+      ],
+      [
+        3,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        10,
+        6
+      ],
+      [
+        2,
+        0,
+        1,
+        14
+      ]
+    ],
+    "svm": [
+      [
+        6,
+        0,
+        0,
+        1
+      ],
+      [
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        14,
+        2
+      ],
+      [
+        0,
+        0,
+        3,
+        14
+      ]
+    ],
+    "xgboost": [
+      [
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        16,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        17
+      ]
+    ]
+  }
+}

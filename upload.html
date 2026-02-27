@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload PPG Signal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            max-width: 800px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .upload-title {
+            color: #667eea;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        .upload-subtitle {
+            color: #6c757d;
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 20px;
+            padding: 4rem 2rem;
+            text-align: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .upload-area:hover {
+            background: #e9ecef;
+            border-color: #764ba2;
+            transform: translateY(-3px);
+        }
+        
+        .upload-area.dragover {
+            background: #e7f3ff;
+            border-color: #667eea;
+            border-style: solid;
+        }
+        
+        .upload-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .upload-area:hover .upload-icon {
+            transform: scale(1.1);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .model-select {
+            margin: 2rem 0;
+        }
+        
+        .model-select label {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .model-select select {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            font-size: 1.1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .model-select select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .model-select option {
+            padding: 1rem;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+        
+        .btn-predict:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-predict:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #6c757d;
+        }
+        
+        .selected-file {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #e7f3ff 0%, #f0e7ff 100%);
+            border-radius: 15px;
+            color: #667eea;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .selected-file.show {
+            display: flex;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .remove-file {
+            background: #dc3545;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-file:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+        
+        .image-preview {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .info-section h4 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .info-section ul {
+            color: #6c757d;
+            line-height: 1.8;
+        }
+        
+        .info-section ul li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="/" style="color: #667eea; text-decoration: none;">← Home</a>
+                <a href="/predict-data" style="color: #667eea; text-decoration: none;">Predict with Health Data →</a>
+            </div>
+            <div class="text-center">
+                <div class="upload-title">🫀 PPG Signal Classifier</div>
+                <div class="upload-subtitle">Upload your PPG signal image for blood pressure classification</div>
+            </div>
+            
+            <form id="uploadForm" action="/predict" method="POST" enctype="multipart/form-data">
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📤</div>
+                    <h3 style="color: #667eea; margin-bottom: 0.5rem;">Click to upload or drag and drop</h3>
+                    <p style="color: #6c757d; font-size: 1rem;">Supported formats: JPG, PNG, BMP</p>
+                    <p style="color: #999; font-size: 0.9rem;">Maximum file size: 5MB</p>
+                    <input type="file" id="fileInput" name="file" class="file-input" accept="image/jpeg,image/png,image/bmp" required>
+                </div>
+                
+                <div id="selectedFile" class="selected-file">
+                    <div class="file-info">
+                        <span style="font-size: 1.5rem;">📁</span>
+                        <div>
+                            <div id="fileName" style="font-size: 1.1rem;">filename.jpg</div>
+                            <div id="fileSize" style="font-size: 0.9rem; color: #999;">Size: 0 KB</div>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-file" onclick="removeFile()">✕ Remove</button>
+                </div>
+                
+                <div id="imagePreview" class="image-preview" style="display: none;">
+                    <img id="previewImg" src="" alt="Preview">
+                </div>
+                
+                <div class="model-select">
+                    <label for="modelSelect">Select Classification Model:</label>
+                    <select id="modelSelect" name="model" required>
+                        <option value="avgpool_vgg16">AvgPool VGG-16 </option>
+                        <option value="vgg16">VGG-16 </option>
+                        <option value="resnet50">Resnet-50 </option>
+                        <option value="xgboost">XGBoost </option>
+                        <option value="alexnet">Alexnet </option>
+                        <option value="svm">SVM </option>
+                        <option value="knn">KNN </option>
+                    </select>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" id="predictBtn" class="btn-predict" disabled>
+                        🔮 Start Prediction
+                    </button>
+                </div>
+            </form>
+            
+            <div class="info-section">
+                <h4>📋 About PPG Signal Classification</h4>
+                <ul>
+                    <li><strong>Normal (NT):</strong> Healthy blood pressure levels</li>
+                    <li><strong>Pre-Hypertension (PT):</strong> Blood pressure higher than normal, but not yet hypertension</li>
+                    <li><strong>Hypertension Stage 1 (HT1):</strong> Mild high blood pressure</li>
+                    <li><strong>Hypertension Stage 2 (HT2):</strong> Severe high blood pressure</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const selectedFileDiv = document.getElementById('selectedFile');
+        const predictBtn = document.getElementById('predictBtn');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+        
+        // File input change handler
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            
+            if (file) {
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/png', 'image/bmp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please upload a valid image file (JPG, PNG, or BMP)');
+                    removeFile();
+                    return;
+                }
+                
+                // Validate file size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    removeFile();
+                    return;
+                }
+                
+                // Display file info
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = `Size: ${(file.size / 1024).toFixed(2)} KB`;
+                selectedFileDiv.classList.add('show');
+                predictBtn.disabled = false;
+                
+                // Show image preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function removeFile() {
+            fileInput.value = '';
+            selectedFileDiv.classList.remove('show');
+            imagePreview.style.display = 'none';
+            predictBtn.disabled = true;
+        }
+        
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            // Show loading state
+            predictBtn.innerHTML = '⏳ Processing...';
+            predictBtn.disabled = true;
+            
+            // If you want to prevent default and use AJAX instead:
+            // e.preventDefault();
+            // Add your AJAX code here
+        });
+    </script>
+</body>
+</html>0
